@@ -1,24 +1,68 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native';
-import { Stack } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
-import 'react-native-reanimated';
+// 1. Створити адаптивну картку профілю, де:
+//    - у портретній орієнтації аватар зверху, текст знизу;
+//    - у ландшафтній — аватар зліва, текст справа.
+// 2. Реалізувати власний хук useOrientation(), який повертає 'portrait' або 'landscape' і використовувати його для зміни стилів або компонування.
+import React from 'react';
+import './globals.css';
+import { useOrientation } from '../hooks/useOrientation';
 
-import { useColorScheme } from '@/hooks/use-color-scheme';
-
-export const unstable_settings = {
-  anchor: '(tabs)',
+export const metadata = {
+  title: 'Profile Card',
+  description: 'A responsive profile card with custom orientation hook',
 };
 
-export default function RootLayout() {
-  const colorScheme = useColorScheme();
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  const orientation = useOrientation();
 
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <Stack>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="modal" options={{ presentation: 'modal', title: 'Modal' }} />
-      </Stack>
-      <StatusBar style="auto" />
-    </ThemeProvider>
+    <html lang="en">
+      <body>
+        <div className={`profile-card ${orientation}`}>
+          {children}
+        </div>
+      </body>
+    </html>
   );
+}   
+
+.profile-card {
+  display: flex;
+  border: 1px solid #ccc;
+  padding: 16px;
+  max-width: 400px;
+  margin: auto;
+}
+
+.profile-card.portrait {
+  flex-direction: column;
+  align-items: center;
+}
+
+.profile-card.landscape {
+  flex-direction: row;
+  align-items: center;
+}
+
+.profile-card img {
+  border-radius: 50%;
+  width: 100px;
+  height: 100px;
+  margin-bottom: 16px;
+}
+
+.profile-card.landscape img {
+  margin-right: 16px;
+  margin-bottom: 0;
+}
+
+.profile-card .text {
+  text-align: center;
+}
+
+.profile-card.landscape .text {
+  text-align: left;
 }
